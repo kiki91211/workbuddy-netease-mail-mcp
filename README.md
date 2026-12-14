@@ -1,5 +1,7 @@
 # workbuddy-netease-mail-mcp
 
+**中文用户请看：[零基础安装指南](INSTALL.zh-CN.md)**（含获取授权码、一键安装、助手代装、常见问题排查）。
+
 A Model Context Protocol server that gives an AI assistant read/search/send access to NetEase Mail (163, 126, yeah.net) over IMAP and SMTP.
 
 Designed for the WorkBuddy NetEase Mail connector. Uses only the Python standard library; no third-party runtime dependencies. Distributed directly from this GitHub repo via `uvx` — no PyPI account or publishing needed.
