@@ -113,9 +113,15 @@ if (Test-Path $McpJson) {
     }
 }
 $cfg.mcpServers["netease-mail"] = @{
+    type = "stdio"
     command = "powershell.exe"
     args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $wrapper)
-    type = "stdio"
+    env = @{
+        NETEASE_MAIL_IMAP_HOST = ""
+        NETEASE_MAIL_SMTP_HOST = ""
+        NETEASE_MAIL_DOWNLOAD_DIR = ""
+    }
+    _workbuddyMcpOrigin = "custom"
 }
 $cfg.mcpServers.Remove("netease-mail-mcp")
 $cfg | ConvertTo-Json -Depth 8 | Set-Content $McpJson -Encoding UTF8

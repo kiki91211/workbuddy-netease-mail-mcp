@@ -174,9 +174,15 @@ if os.path.exists(path):
     except (ValueError, OSError):
         pass
 cfg.setdefault("mcpServers", {})["netease-mail"] = {
+    "type": "stdio",
     "command": wrapper,
     "args": [],
-    "type": "stdio",
+    "env": {
+        "NETEASE_MAIL_IMAP_HOST": "",
+        "NETEASE_MAIL_SMTP_HOST": "",
+        "NETEASE_MAIL_DOWNLOAD_DIR": "",
+    },
+    "_workbuddyMcpOrigin": "custom",
 }
 cfg["mcpServers"].pop("netease-mail-mcp", None)  # remove stale placeholder entry
 d = os.path.dirname(path) or "."
