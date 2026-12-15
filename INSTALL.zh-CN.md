@@ -83,7 +83,9 @@ irm https://raw.githubusercontent.com/kiki91211/workbuddy-netease-mail-mcp/main/
 DONE. Restart WorkBuddy, then trust the 'netease-mail' connector if prompted.
 ```
 
-看到 `DONE` 就是装好了。中间如果出现 `Pre-warm skipped`（预热跳过），不用管，首次使用时会自动补上，只是第一次稍慢几秒。
+看到 `DONE` 就是装好了。中间如果出现 `Pre-warm skipped`（预热跳过），不用管，首次使用时会自动补上，只是第一次稍慢几秒。新版脚本还会**自动完成信任授权**，所以结尾会显示 `Pre-approved connector`，不需要你再去面板里点信任。
+
+Windows 用户注意：脚本会自动找到 PowerShell 7 或 5.1，并用隐藏窗口方式启动连接器，**不会再有黑色命令行窗口一直挂着**。如果用的是 Windows PowerShell 5.1，Windows 脚本会自动改用无 BOM 的 UTF-8 写配置，避免配置读不出来。
 
 #### 第 4 步：以后换授权码怎么办
 
@@ -99,8 +101,8 @@ DONE. Restart WorkBuddy, then trust the 'netease-mail' connector if prompted.
 >
 > 1. 先问我两个信息：完整的网易邮箱地址（如 xxx@163.com）、网易邮箱网页版生成的授权码（不是登录密码）。拿到之前不要开始安装。
 > 2. 根据我的系统选一条命令执行：macOS / Linux 用 `curl -fsSL https://raw.githubusercontent.com/kiki91211/workbuddy-netease-mail-mcp/main/install.sh | bash`；Windows PowerShell 用 `irm https://raw.githubusercontent.com/kiki91211/workbuddy-netease-mail-mcp/main/install.ps1 | iex`。执行时以非交互方式把邮箱和授权码喂给脚本（macOS/Linux 可以用管道输入两行），不要在对话里回显授权码，也不要把授权码写进任何文件。
-> 3. 检查 `~/.workbuddy/mcp.json` 里是否出现 `netease-mail` 条目。
-> 4. 告诉我安装完成，并提醒我：彻底重启 WorkBuddy → 左下角「+」→ 连接器管理 → 自定义连接器 → 对 netease-mail 点「信任」→ **新开一个对话窗口**，然后试着问「看看网易邮箱未读邮件」。
+> 3. 检查 `~/.workbuddy/mcp.json` 里是否出现 `netease-mail` 条目，以及 `~/.workbuddy/mcp-approvals.json` 里是否有以 `::netease-mail` 结尾的授权记录（新版脚本会自动写入，无需我手动点信任）。
+> 4. 告诉我安装完成，并提醒我：彻底重启 WorkBuddy 一次 → **新开一个对话窗口**，然后试着问「看看网易邮箱未读邮件」。如果面板里 netease-mail 显示为未信任，再去左下角「+」→ 连接器管理 → 自定义连接器 → 点「信任」。
 >
 > 如果脚本报错，把报错贴出来并给出解决办法，不要重复盲跑。
 
@@ -108,16 +110,18 @@ DONE. Restart WorkBuddy, then trust the 'netease-mail' connector if prompted.
 
 ---
 
-## 四、在 WorkBuddy 里启用（别漏掉这一步）
+## 四、在 WorkBuddy 里启用
 
-脚本装完只是把「连接器」注册好了，WorkBuddy 还需要你手动信任一次：
+**新版脚本已经自动写好信任授权**，你只需要两步：
 
-1. **彻底重启 WorkBuddy**：Mac 按 `Command + Q` 完全退出再打开（只关窗口不算）；Windows 从托盘图标退出再打开。
-2. 点左下角 **「+」** → **连接器管理** → 找到 **自定义连接器 / Custom MCP** 分组。
-3. 找到 **`netease-mail`**，点 **信任 / Trust**。
-4. **新开一个对话窗口**再使用。
+1. **彻底重启 WorkBuddy 一次**：Mac 按 `Command + Q` 完全退出再打开（只关窗口不算）；Windows 从托盘图标退出再打开。
+2. **新开一个对话窗口**再使用。
 
-第 4 步容易被忽略：WorkBuddy 的工具列表是在**会话创建时**固定下来的。在旧对话里可能一直看不到新装的工具，新开一个对话就好了。
+WorkBuddy 的工具列表是在**会话创建时**固定下来的，所以在旧对话里可能一直看不到新装的工具，新开一个对话就好了。
+
+**只有当你发现面板里 netease-mail 显示为「未信任」时**，才需要手动补一次：左下角「+」→ 连接器管理 → 自定义连接器 / Custom MCP → 找到 `netease-mail` → 点 **信任 / Trust**。正常情况下不需要这一步。
+
+> 老版本脚本装的用户：如果面板里找不到这个连接器，重新跑一遍最新的一键安装命令即可，新版会补写信任记录。
 
 ---
 
@@ -161,8 +165,14 @@ workbuddy-netease-mail-mcp
 
 ## 七、常见问题排查
 
+**Q：Windows 上连接器面板找不到 netease-mail、新对话也用不了**
+A：这是信任授权缺失导致的（旧版脚本的遗留问题）。**重新跑一遍最新的一键安装命令**，新版会自动把信任写进 `mcp-approvals.json`，面板里就会显示。跑完彻底重启 WorkBuddy 并新开对话。如果还不行，检查 `WORKBUDDY_CONFIG_DIR` 环境变量——如果设了它，配置会写到它指定的目录而不是默认的 `C:\Users\你的用户名\.workbuddy`，安装脚本已自动兼容这个变量。
+
+**Q：Windows 上一直弹出黑色命令行窗口关不掉**
+A：旧版脚本用 PowerShell 直接当启动器，窗口会一直挂着。新版已在启动命令里加了 `-WindowStyle Hidden`，重跑安装命令即可消除。如果仍出现，说明是首次拉取 GitHub 包耗时，等它完成或换个网络即可。
+
 **Q：对话里找不到网易邮箱工具**
-A：按顺序试——新开一个对话 → 彻底重启 WorkBuddy → 检查左下角连接器管理里 `netease-mail` 是否已信任 → 确认 `~/.workbuddy/mcp.json` 里有 `netease-mail` 条目。
+A：按顺序试——新开一个对话 → 彻底重启 WorkBuddy → 检查左下角连接器管理里 `netease-mail` 是否已信任 → 确认 `~/.workbuddy/mcp.json` 里有 `netease-mail` 条目 → 确认 `~/.workbuddy/mcp-approvals.json` 里有以 `::netease-mail` 结尾的记录。全都不对就重跑安装脚本。
 
 **Q：提示授权失败 / 登录被拒**
 A：九成是授权码不对。确认你用的是网页版「设置 → POP3/SMTP/IMAP」里生成的**授权码**，不是登录密码，也不是过期旧码。重新生成一个，然后重跑安装脚本。
